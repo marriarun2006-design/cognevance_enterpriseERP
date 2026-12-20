@@ -1,2 +1,62 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{% block title %}ERP{% endblock %}</title><link rel="stylesheet" href="/static/style.css"></head>
-<body><nav><a href="/">ERP Dashboard</a>{% if session.get('user_id') %}<a href="/employees">Employees</a><a href="/inventory">Inventory</a><a href="/sales">Sales</a><a href="/finance">Finance</a><a href="/analytics">Analytics</a><a href="/logout">Logout</a>{% endif %}</nav><main>{% block content %}{% endblock %}</main></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}Cognevance ERP{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+  {% block head %}{% endblock %}
+</head>
+<body class="{% if not session.get('user_id') %}auth-body{% endif %}">
+{% if session.get('user_id') %}
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">C</div>
+      <div class="brand-copy"><strong>Cognevance</strong><span>Enterprise ERP</span></div>
+    </div>
+    <nav class="side-nav" aria-label="Primary navigation">
+      <span class="nav-label">Workspace</span>
+      <a class="nav-item {% if current_endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}" title="Dashboard"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
+      {% if current_user_role in ('admin','manager') %}
+      <a class="nav-item {% if current_endpoint in ('employees','edit_employee') %}active{% endif %}" href="{{ url_for('employees') }}" title="Employees"><i data-lucide="users"></i><span>Employees</span></a>
+      <a class="nav-item {% if current_endpoint in ('inventory','edit_inventory') %}active{% endif %}" href="{{ url_for('inventory') }}" title="Inventory"><i data-lucide="package"></i><span>Inventory</span></a>
+      {% endif %}
+      <a class="nav-item {% if current_endpoint == 'sales' %}active{% endif %}" href="{{ url_for('sales') }}" title="Sales"><i data-lucide="shopping-cart"></i><span>Sales</span></a>
+      {% if current_user_role in ('admin','manager') %}
+      <a class="nav-item {% if current_endpoint == 'finance' %}active{% endif %}" href="{{ url_for('finance') }}" title="Finance"><i data-lucide="landmark"></i><span>Finance</span></a>
+      {% endif %}
+      <a class="nav-item {% if current_endpoint == 'analytics' %}active{% endif %}" href="{{ url_for('analytics') }}" title="Analytics"><i data-lucide="chart-no-axes-combined"></i><span>Analytics</span></a>
+      {% if current_user_role in ('admin','manager') %}
+      <span class="nav-label">Management</span>
+      <a class="nav-item {% if current_endpoint and current_endpoint.startswith('report') %}active{% endif %}" href="{{ url_for('reports') }}" title="Reports"><i data-lucide="file-chart-column"></i><span>Reports</span></a>
+      <a class="nav-item {% if current_endpoint == 'settings' %}active{% endif %}" href="{{ url_for('settings') }}" title="Settings"><i data-lucide="settings"></i><span>Settings</span></a>
+      {% endif %}
+    </nav>
+    <a class="nav-item logout-link" href="{{ url_for('logout') }}"><i data-lucide="log-out"></i><span>Logout</span></a>
+  </aside>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <main class="workspace">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="icon-button" id="sidebarToggle" aria-label="Toggle sidebar"><i data-lucide="panel-left"></i></button>
+        <div><div class="breadcrumbs"><span>Cognevance</span><i data-lucide="chevron-right"></i><strong>{% block page_name %}{% endblock %}</strong></div><h1>{% block page_title %}{% endblock %}</h1></div>
+      </div>
+      <div class="topbar-actions">
+        <form class="global-search" action="{{ url_for('analytics') }}" method="get"><i data-lucide="search"></i><input name="q" placeholder="Search ERP..." aria-label="Global search"></form>
+        <button class="icon-button notification-button" aria-label="Notifications"><i data-lucide="bell"></i><span></span></button>
+        <div class="profile"><div class="avatar">{{ current_user_name[0]|upper }}</div><div class="profile-copy"><strong>{{ current_user_name }}</strong><span>{{ current_user_role|title }}</span></div></div>
+      </div>
+    </header>
+    <section class="page-content">{% block content %}{% endblock %}</section>
+  </main>
+</div>
+{% endif %}
+<script src="{{ url_for('static', filename='app.js') }}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

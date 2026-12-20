@@ -1,0 +1,3 @@
+{% extends "base.html" %}
+{% block title %}Access Restricted{% endblock %}
+{% block content %}<div class="panel error-state"><i data-lucide="shield-x"></i><h2>Access restricted</h2><p>You do not have permission to access this module.</p><a class="button button-primary" href="{{ url_for('dashboard') }}">Return to dashboard</a></div>{% endblock %}

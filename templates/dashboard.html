@@ -1,1 +1,32 @@
-{% extends "base.html" %}{% block content %}<h1>Enterprise Dashboard</h1><p>Welcome, {{session.name}} ({{session.role}})</p><div class="grid"><div class="metric">Revenue<h2>₹{{"%.2f"|format(revenue)}}</h2></div><div class="metric">Expenses<h2>₹{{"%.2f"|format(expenses)}}</h2></div><div class="metric">Employees<h2>{{employees}}</h2></div><div class="metric">Inventory Items<h2>{{inventory}}</h2></div></div><h2>Recent Sales</h2>{% for s in recent %}<div class="card">{{s.item}} — {{s.quantity}} — ₹{{"%.2f"|format(s.amount)}}</div>{% else %}<div class="card">No sales recorded.</div>{% endfor %}{% endblock %}
+{% extends "base.html" %}
+{% block title %}Dashboard — Cognevance ERP{% endblock %}
+{% block page_name %}Dashboard{% endblock %}
+{% block page_title %}Executive Dashboard{% endblock %}
+{% block head %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>{% endblock %}
+{% block content %}
+<div class="page-header"><div><h2>Good {{ 'morning' if not none else 'day' }}, {{ current_user_name }}</h2><p>Business performance and operational overview</p></div><div><a class="button button-primary" href="{{ url_for('reports') }}"><i data-lucide="download"></i>Generate report</a></div></div>
+<div class="grid">
+  <article class="metric-card"><div class="metric-head"><div class="metric-icon indigo"><i data-lucide="circle-dollar-sign"></i></div></div><h3>Total Revenue</h3><strong>₹{{ "%.2f"|format(revenue) }}</strong><small>Actual sales revenue</small></article>
+  <article class="metric-card"><div class="metric-head"><div class="metric-icon red"><i data-lucide="receipt-text"></i></div></div><h3>Total Expenses</h3><strong>₹{{ "%.2f"|format(expenses) }}</strong><small>Recorded expenses</small></article>
+  <article class="metric-card"><div class="metric-head"><div class="metric-icon green"><i data-lucide="trending-up"></i></div></div><h3>Net Profit</h3><strong>₹{{ "%.2f"|format(profit) }}</strong><small>Revenue less expenses</small></article>
+  <article class="metric-card"><div class="metric-head"><div class="metric-icon blue"><i data-lucide="users"></i></div></div><h3>Total Employees</h3><strong>{{ employees }}</strong><small>Active employee records</small></article>
+  <article class="metric-card"><div class="metric-head"><div class="metric-icon amber"><i data-lucide="package"></i></div></div><h3>Inventory Items</h3><strong>{{ inventory }}</strong><small>Unique stock records</small></article>
+  <article class="metric-card"><div class="metric-head"><div class="metric-icon indigo"><i data-lucide="shopping-bag"></i></div></div><h3>Total Sales</h3><strong>{{ sales_count }}</strong><small>Completed transactions</small></article>
+</div>
+<div class="chart-grid">
+  <section class="panel"><div class="panel-header"><h3>Revenue & Expenses</h3><span class="badge badge-neutral">12 months</span></div><div class="chart-wrap"><canvas id="revenueChart"></canvas></div></section>
+  <section class="panel"><div class="panel-header"><h3>Inventory Distribution</h3><a href="{{ url_for('inventory') }}">View inventory</a></div><div class="chart-wrap"><canvas id="inventoryChart"></canvas></div></section>
+</div>
+<div class="activity-grid">
+  <section class="table-card"><div class="table-toolbar"><strong>Recent Sales</strong><a class="button button-secondary" href="{{ url_for('sales') }}">View all</a></div><div class="table-scroll"><table class="data-table"><thead><tr><th>Item</th><th>Quantity</th><th>Amount</th><th>Date</th></tr></thead><tbody>{% for sale in recent %}<tr><td><strong>{{ sale.item }}</strong></td><td>{{ sale.quantity }}</td><td>₹{{ "%.2f"|format(sale.amount) }}</td><td>{{ sale.sold_at.strftime('%d %b %Y') }}</td></tr>{% else %}<tr><td colspan="4"><div class="empty-state">No sales recorded.</div></td></tr>{% endfor %}</tbody></table></div></section>
+  <section class="table-card"><div class="table-toolbar"><strong>Low Stock Alerts</strong><a class="button button-secondary" href="{{ url_for('inventory') }}?status=low">View alerts</a></div><div class="table-scroll"><table class="data-table"><thead><tr><th>Item</th><th>SKU</th><th>Stock</th><th>Status</th></tr></thead><tbody>{% for item in low_stock %}<tr><td><strong>{{ item.name }}</strong></td><td>{{ item.sku }}</td><td>{{ item.quantity }}</td><td><span class="badge {% if item.quantity == 0 %}badge-danger{% else %}badge-warning{% endif %}">{% if item.quantity == 0 %}Out of stock{% else %}Low stock{% endif %}</span></td></tr>{% else %}<tr><td colspan="4"><div class="empty-state">No low-stock items.</div></td></tr>{% endfor %}</tbody></table></div></section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+fetch("{{ url_for('dashboard_chart_data') }}").then(r=>r.json()).then(data=>{
+ const revenue=document.getElementById('revenueChart'); const inventory=document.getElementById('inventoryChart');
+ if(revenue) new Chart(revenue,{type:'bar',data:{labels:data.labels,datasets:[{label:'Revenue',data:data.revenue,backgroundColor:'#4f46e5',borderRadius:5},{label:'Expenses',data:data.expenses,backgroundColor:'#cbd5e1',borderRadius:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{y:{beginAtZero:true,grid:{color:'#eef2f7'}},x:{grid:{display:false}}}}});
+ if(inventory) new Chart(inventory,{type:'doughnut',data:{labels:data.inventory.map(x=>x.name),datasets:[{data:data.inventory.map(x=>x.quantity),backgroundColor:['#4f46e5','#6366f1','#818cf8','#a5b4fc','#c7d2fe','#94a3b8']}]},options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{position:'bottom',labels:{boxWidth:10}}}}});
+});
+</script>{% endblock %}

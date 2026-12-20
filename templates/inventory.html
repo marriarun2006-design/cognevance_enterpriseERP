@@ -1,25 +1,11 @@
 {% extends "base.html" %}
-{% block title %}Inventory{% endblock %}
+{% block title %}Inventory — Cognevance ERP{% endblock %}
+{% block page_name %}Inventory{% endblock %}
+{% block page_title %}Inventory Management{% endblock %}
 {% block content %}
-<h1>Inventory</h1>
-{% if error %}<p class="error">{{ error }}</p>{% endif %}
-<div class="form-card">
-  <form method="post">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <input name="name" placeholder="Item" required>
-    <input name="sku" placeholder="SKU" required>
-    <input name="quantity" type="number" min="0" placeholder="Quantity" required>
-    <input name="price" type="number" step="0.01" min="0" placeholder="Price" required>
-    <button type="submit">Add Item</button>
-  </form>
-</div>
-{% for i in items %}
-<div class="card record-row">
-  <span><b>{{ i.name }}</b> — SKU {{ i.sku }} — Qty {{ i.quantity }} — ₹{{ "%.2f"|format(i.price) }}</span>
-  <form method="post" action="/inventory/{{ i.id }}/delete" onsubmit="return confirm('Delete this item?')">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <button class="danger" type="submit">Delete</button>
-  </form>
-</div>
-{% else %}<div class="card">No inventory records.</div>{% endfor %}
+<div class="page-header"><div><h2>Product Inventory</h2><p>Track quantities, pricing and stock availability</p></div></div>
+{% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+<div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px"><article class="metric-card"><h3>Total Units</h3><strong>{{ total_units }}</strong></article><article class="metric-card"><h3>Inventory Products</h3><strong>{{ items|length }}</strong></article><article class="metric-card"><h3>Low Stock Items</h3><strong>{{ low_stock_count }}</strong></article></div>
+<div class="form-card"><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><div class="form-grid"><div class="field"><label>Product name</label><input name="name" required></div><div class="field"><label>SKU</label><input name="sku" required></div><div class="field"><label>Quantity</label><input name="quantity" type="number" min="0" required></div><div class="field"><label>Unit price</label><input name="price" type="number" min="0" step="0.01" required></div></div><div style="margin-top:14px"><button class="button button-primary" type="submit"><i data-lucide="package-plus"></i>Add product</button></div></form></div>
+<section class="table-card"><div class="table-toolbar"><strong>Inventory records</strong><form method="get"><input name="q" value="{{ q }}" placeholder="Search SKU or product"><select name="status"><option value="">All stock</option><option value="low" {% if status=='low' %}selected{% endif %}>Low stock</option><option value="out" {% if status=='out' %}selected{% endif %}>Out of stock</option></select><button class="button button-secondary" type="submit"><i data-lucide="filter"></i>Filter</button></form></div><div class="table-scroll"><table class="data-table"><thead><tr><th>Product</th><th>SKU</th><th>Quantity</th><th>Unit Price</th><th>Status</th><th>Actions</th></tr></thead><tbody>{% for i in items %}<tr><td><strong>{{ i.name }}</strong></td><td><span class="badge badge-neutral">{{ i.sku }}</span></td><td>{{ i.quantity }}</td><td>₹{{ "%.2f"|format(i.price) }}</td><td>{% if i.quantity == 0 %}<span class="badge badge-danger">Out of stock</span>{% elif i.quantity < 10 %}<span class="badge badge-warning">Low stock</span>{% else %}<span class="badge badge-success">In stock</span>{% endif %}</td><td><a class="button button-secondary" href="{{ url_for('edit_inventory', item_id=i.id) }}">Edit</a> <form style="display:inline" method="post" action="{{ url_for('delete_inventory', item_id=i.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button button-danger" type="submit" data-confirm="Delete this inventory item?">Delete</button></form></td></tr>{% else %}<tr><td colspan="6"><div class="empty-state">No inventory records found.</div></td></tr>{% endfor %}</tbody></table></div></section>
 {% endblock %}

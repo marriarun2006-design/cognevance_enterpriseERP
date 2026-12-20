@@ -87,11 +87,22 @@ class AppTestCase(unittest.TestCase):
         inventory_token = self.csrf_token('/inventory')
         employee_response = self.client.post('/employees', data={'csrf_token': employee_token, 'name': 'Alice', 'department': 'Engineering', 'position': 'Developer', 'salary': '50000', 'email': 'alice@example.com'})
         inventory_response = self.client.post('/inventory', data={'csrf_token': inventory_token, 'name': 'Laptop', 'sku': 'LAP-001', 'quantity': '5', 'price': '75000'})
-        self.assertEqual(employee_response.status_code, 200)
-        self.assertEqual(inventory_response.status_code, 200)
+        self.assertEqual(employee_response.status_code, 302)
+        self.assertEqual(inventory_response.status_code, 302)
         with app.app_context():
             self.assertEqual(db.session.query(Employee).filter_by(name='Alice').count(), 1)
             self.assertEqual(db.session.query(Inventory).filter_by(sku='LAP-001').count(), 1)
+
+    def test_employee_receives_403_for_restricted_modules(self):
+        self.register_and_login(role="employee")
+        self.assertEqual(self.client.get('/employees').status_code, 403)
+        self.assertEqual(self.client.get('/inventory').status_code, 403)
+        self.assertEqual(self.client.get('/finance').status_code, 403)
+
+    def test_admin_can_open_all_core_modules(self):
+        self.register_and_login(email="admin@example.com", role="admin")
+        for path in ('/', '/employees', '/inventory', '/sales', '/finance', '/analytics', '/reports', '/settings'):
+            self.assertEqual(self.client.get(path).status_code, 200)
 
 
 if __name__ == '__main__':
