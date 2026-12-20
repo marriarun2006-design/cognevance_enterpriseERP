@@ -23,7 +23,9 @@ if not secret_key:
 app.config["SECRET_KEY"] = secret_key
 raw_database_url = os.environ.get("DATABASE_URL", "sqlite:///erp.db")
 if raw_database_url.startswith("postgres://"):
-    raw_database_url = raw_database_url.replace("postgres://", "postgresql://", 1)
+    raw_database_url = raw_database_url.replace("postgres://", "postgresql+psycopg://", 1)
+elif raw_database_url.startswith("postgresql://"):
+    raw_database_url = raw_database_url.replace("postgresql://", "postgresql+psycopg://", 1)
 app.config["SQLALCHEMY_DATABASE_URI"] = raw_database_url
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 app.config["SESSION_COOKIE_HTTPONLY"] = True
