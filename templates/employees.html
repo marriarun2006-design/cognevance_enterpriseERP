@@ -1,11 +1,25 @@
-{% extends "base.html" %}{% block content %}
-Employees
-Name
-Department
-Position
-Salary
-Email
-Add Employee
+{% extends "base.html" %}
+{% block title %}Employees{% endblock %}
+{% block content %}
+<h1>Employees</h1>
+<div class="form-card">
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input name="name" placeholder="Name" required>
+    <input name="department" placeholder="Department">
+    <input name="position" placeholder="Position">
+    <input name="salary" type="number" step="0.01" min="0" placeholder="Salary">
+    <input name="email" type="email" placeholder="Email">
+    <button type="submit">Add Employee</button>
+  </form>
+</div>
 {% for e in employees %}
-{{e.name}} — {{e.position}} — {{e.department}} — {{e.email}}
-{% endfor %}{% endblock %}
+<div class="card record-row">
+  <span><b>{{ e.name }}</b> — {{ e.position }} — {{ e.department }} — {{ e.email }}</span>
+  <form method="post" action="/employees/{{ e.id }}/delete" onsubmit="return confirm('Delete this employee?')">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button class="danger" type="submit">Delete</button>
+  </form>
+</div>
+{% else %}<div class="card">No employee records.</div>{% endfor %}
+{% endblock %}

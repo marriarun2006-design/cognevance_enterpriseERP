@@ -1,9 +1,16 @@
-{% extends "base.html" %}{% block content %}
-Create ERP Account
-Name
-Email
-Password
-
-employee
-Create
+{% extends "base.html" %}
+{% block title %}Create Account{% endblock %}
+{% block content %}
+<div class="form-card">
+  <h1>Create ERP Account</h1>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input name="name" placeholder="Name" minlength="2" required>
+    <input name="email" type="email" placeholder="Email" required>
+    <input name="password" type="password" placeholder="Password (8+ characters)" minlength="8" required>
+    <button type="submit">Create employee account</button>
+  </form>
+  <p><a href="/login">Already have an account?</a></p>
+</div>
 {% endblock %}

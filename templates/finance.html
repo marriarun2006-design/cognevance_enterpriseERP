@@ -1,15 +1,1 @@
-{% extends "base.html" %}{% block content %}
-Finance
-Income
-₹{{"%.2f"|format(income)}}
-Expense
-₹{{"%.2f"|format(expense)}}
-
-income
-Category
-Amount
-Note
-Add Record
-{% for r in records %}
-{{r.kind}} — {{r.category}} — ₹{{"%.2f"|format(r.amount)}} — {{r.note}}
-{% endfor %}{% endblock %}
+{% extends "base.html" %}{% block content %}<h1>Finance</h1><div class="grid"><div class="metric">Income<h2>₹{{"%.2f"|format(income)}}</h2></div><div class="metric">Expense<h2>₹{{"%.2f"|format(expense)}}</h2></div></div><div class="form-card"><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><select name="kind"><option value="income">income</option><option value="expense">expense</option></select><input name="category" placeholder="Category"><input name="amount" type="number" step="0.01" min="0" placeholder="Amount" required><input name="note" placeholder="Note"><button>Add Record</button></form></div>{% for r in records %}<div class="card">{{r.kind}} — {{r.category}} — ₹{{"%.2f"|format(r.amount)}} — {{r.note}}</div>{% endfor %}{% endblock %}

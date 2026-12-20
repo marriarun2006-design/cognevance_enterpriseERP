@@ -1,12 +1,1 @@
-{% extends "base.html" %}{% block title %}Login{% endblock %}{% block content %}
-ERP Login
-{% if error %}
-{{error}}
-
-{% endif %}
-Email
-Password
-Login
-Create demo account
-
-{% endblock %}
+{% extends "base.html" %}{% block title %}Login{% endblock %}{% block content %}<div class="form-card"><h1>ERP Login</h1>{% if error %}<p class="error">{{error}}</p>{% endif %}<form method="post">{% csrf_token %}<input name="email" type="email" placeholder="Email" required><input name="password" type="password" placeholder="Password" required><button>Login</button></form><p><a href="/register">Create demo account</a></p></div>{% endblock %}

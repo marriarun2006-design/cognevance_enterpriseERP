@@ -1,10 +1,25 @@
-{% extends "base.html" %}{% block content %}
-Inventory
-Item
-SKU
-Quantity
-Price
-Add Item
+{% extends "base.html" %}
+{% block title %}Inventory{% endblock %}
+{% block content %}
+<h1>Inventory</h1>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<div class="form-card">
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input name="name" placeholder="Item" required>
+    <input name="sku" placeholder="SKU" required>
+    <input name="quantity" type="number" min="0" placeholder="Quantity" required>
+    <input name="price" type="number" step="0.01" min="0" placeholder="Price" required>
+    <button type="submit">Add Item</button>
+  </form>
+</div>
 {% for i in items %}
-{{i.name}} — SKU {{i.sku}} — Qty {{i.quantity}} — ₹{{"%.2f"|format(i.price)}}
-{% endfor %}{% endblock %}
+<div class="card record-row">
+  <span><b>{{ i.name }}</b> — SKU {{ i.sku }} — Qty {{ i.quantity }} — ₹{{ "%.2f"|format(i.price) }}</span>
+  <form method="post" action="/inventory/{{ i.id }}/delete" onsubmit="return confirm('Delete this item?')">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button class="danger" type="submit">Delete</button>
+  </form>
+</div>
+{% else %}<div class="card">No inventory records.</div>{% endfor %}
+{% endblock %}

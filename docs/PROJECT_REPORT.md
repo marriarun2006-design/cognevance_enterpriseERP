@@ -20,4 +20,3 @@ Capture Login, Dashboard, Employees, Inventory, Sales, Finance and Analytics pag
 
 ## GitHub
 Add final repository URL after publishing.
-
