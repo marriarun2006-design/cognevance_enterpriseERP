@@ -4,7 +4,7 @@
 <h1>Employees</h1>
 <div class="form-card">
   <form method="post">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input name="name" placeholder="Name" required>
     <input name="department" placeholder="Department">
     <input name="position" placeholder="Position">
@@ -17,7 +17,7 @@
 <div class="card record-row">
   <span><b>{{ e.name }}</b> — {{ e.position }} — {{ e.department }} — {{ e.email }}</span>
   <form method="post" action="/employees/{{ e.id }}/delete" onsubmit="return confirm('Delete this employee?')">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <button class="danger" type="submit">Delete</button>
   </form>
 </div>

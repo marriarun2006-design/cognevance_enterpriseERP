@@ -8,6 +8,8 @@ from datetime import datetime
 import logging
 import os
 import secrets
+from flask_wtf import CSRFProtect
+from flask_wtf.csrf import generate_csrf
 
 app = Flask(__name__)
 
@@ -38,6 +40,7 @@ if raw_database_url.startswith("postgresql"):
     engine_options = {"pool_pre_ping": True, "pool_recycle": 300}
 app.config["SQLALCHEMY_ENGINE_OPTIONS"] = engine_options
 db = SQLAlchemy(app)
+csrf = CSRFProtect(app)
 
 
 class User(db.Model):
@@ -111,28 +114,6 @@ def admin(f):
             return "Forbidden", 403
         return f(*a, **kw)
     return wrap
-
-
-def get_csrf_token():
-    token = session.get("csrf_token")
-    if not token:
-        token = secrets.token_hex(32)
-        session["csrf_token"] = token
-    return token
-
-
-@app.context_processor
-def inject_csrf_token():
-    return {"csrf_token": get_csrf_token()}
-
-
-@app.before_request
-def protect_mutating_requests():
-    if app.config.get("TESTING") or request.method in ("GET", "HEAD", "OPTIONS"):
-        return None
-    submitted_token = request.form.get("csrf_token") or request.headers.get("X-CSRFToken")
-    if not submitted_token or not secrets.compare_digest(submitted_token, session.get("csrf_token", "")):
-        abort(403)
 
 
 @app.route("/health")
@@ -281,6 +262,11 @@ def api_summary():
     revenue = db.session.query(func.coalesce(func.sum(Sale.amount), 0)).scalar()
     expense = db.session.query(func.coalesce(func.sum(Finance.amount), 0)).filter(Finance.kind == "expense").scalar()
     return jsonify({"revenue": revenue, "expenses": expense, "profit": revenue - expense, "employees": Employee.query.count(), "inventory_items": Inventory.query.count()})
+
+
+@app.context_processor
+def inject_csrf_token():
+    return {"csrf_token": generate_csrf}
 
 
 if __name__ == "__main__":

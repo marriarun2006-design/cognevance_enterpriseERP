@@ -5,7 +5,7 @@
 {% if error %}<p class="error">{{ error }}</p>{% endif %}
 <div class="form-card">
   <form method="post">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input name="name" placeholder="Item" required>
     <input name="sku" placeholder="SKU" required>
     <input name="quantity" type="number" min="0" placeholder="Quantity" required>
@@ -17,7 +17,7 @@
 <div class="card record-row">
   <span><b>{{ i.name }}</b> — SKU {{ i.sku }} — Qty {{ i.quantity }} — ₹{{ "%.2f"|format(i.price) }}</span>
   <form method="post" action="/inventory/{{ i.id }}/delete" onsubmit="return confirm('Delete this item?')">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <button class="danger" type="submit">Delete</button>
   </form>
 </div>
